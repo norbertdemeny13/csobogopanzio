@@ -7,7 +7,9 @@
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "sync:availability": "node scripts/sync-availability.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

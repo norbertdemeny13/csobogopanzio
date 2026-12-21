@@ -1,6 +1,6 @@
 ---
 import type { Dictionary } from "../i18n/types";
-import { property } from "../data/property";
+import AvailabilityCalendar from "./AvailabilityCalendar.astro";
 
 interface Props {
   t: Dictionary;
@@ -35,17 +35,6 @@ const { t } = Astro.props;
       </div>
     </div>
     <h3 class="mt-12 font-display text-3xl text-forest">{t.pricing.availability}</h3>
-    <div class="mt-5 grid gap-4 md:grid-cols-3">
-      {
-        property.calendars.map((calendar, index) => (
-          <iframe
-            title={t.pricing.calendarTitles[index]}
-            src={calendar.src}
-            class="h-80 w-full rounded-2xl bg-card"
-            loading="lazy"
-          />
-        ))
-      }
-    </div>
+    <AvailabilityCalendar t={t} />
   </div>
 </section>

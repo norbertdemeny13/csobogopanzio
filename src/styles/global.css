@@ -9,6 +9,10 @@
   --color-ink: #2b241c;
   --color-muted: #6b6156;
   --color-card: #fbf7f1;
+  --color-available: #d7e4d2;
+  --color-occupied: #c4a090;
+  --color-unknown: #ece6dc;
+  --color-offseason: #ddd8d0;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Source Sans 3", system-ui, sans-serif;
 }

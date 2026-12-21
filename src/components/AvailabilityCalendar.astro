@@ -1,0 +1,475 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { withBase } from "../lib/paths";
+import { ROOM_CAPACITIES } from "../lib/availability";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const copy = t.calendar;
+const stays = [
+  { id: "whole-house", label: copy.wholeHouse, formValue: t.enquiry.wholeHouse, capacity: ROOM_CAPACITIES["whole-house"] },
+  { id: "room-1", label: copy.room1, formValue: t.enquiry.room1, capacity: ROOM_CAPACITIES["room-1"] },
+  { id: "room-2", label: copy.room2, formValue: t.enquiry.room2, capacity: ROOM_CAPACITIES["room-2"] },
+  { id: "room-3", label: copy.room3, formValue: t.enquiry.room3, capacity: ROOM_CAPACITIES["room-3"] },
+] as const;
+---
+
+<div
+  class="availability-calendar mt-5 mb-16 rounded-3xl bg-card px-2 py-4 ring-1 ring-cream-dark md:mb-0 md:p-6"
+  data-availability-url={withBase("/availability.json")}
+  data-locale={t.locale}
+  data-copy={JSON.stringify(copy)}
+  data-stays={JSON.stringify(stays)}
+>
+  <p class="max-w-3xl text-muted">{copy.intro}</p>
+  <p class="mt-2 text-sm text-muted">{copy.enquiryOnly}</p>
+  <p class="mt-2 text-sm text-wood">{copy.boundaryNote}</p>
+
+  <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label={copy.stayTabs}>
+    {
+      stays.map((stay, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`stay-tab-${stay.id}`}
+          aria-controls="availability-panel"
+          aria-selected={index === 0 ? "true" : "false"}
+          tabindex={index === 0 ? 0 : -1}
+          data-stay={stay.id}
+          class="rounded-full border border-forest/20 px-4 py-2 text-sm font-semibold text-forest aria-selected:bg-forest aria-selected:text-cream"
+        >
+          {stay.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <p id="availability-banner" class="mt-4 hidden rounded-2xl bg-unknown px-4 py-3 text-sm font-semibold text-ink" role="status"></p>
+
+  <div id="availability-panel" class="mt-5" role="tabpanel" aria-labelledby="stay-tab-whole-house">
+    <div class="flex items-center justify-between gap-3">
+      <button type="button" data-nav="-1" class="rounded-full border border-forest/20 px-3 py-2 text-sm font-semibold text-forest">
+        {copy.prevMonth}
+      </button>
+      <h4 id="availability-month" class="font-display text-2xl text-forest md:text-3xl"></h4>
+      <button type="button" data-nav="1" class="rounded-full border border-forest/20 px-3 py-2 text-sm font-semibold text-forest">
+        {copy.nextMonth}
+      </button>
+    </div>
+
+    <p id="availability-capacity" class="mt-3 text-sm font-semibold text-wood"></p>
+
+    <div class="mt-4 grid grid-cols-7 gap-1 px-1 text-center text-xs font-semibold uppercase tracking-[0.12em] text-muted md:gap-2 md:px-0">
+      {copy.weekdays.map((day) => <div>{day}</div>)}
+    </div>
+    <div
+      id="availability-grid"
+      class="mt-2 grid grid-cols-7 gap-1 px-1 md:gap-2 md:px-0"
+      role="grid"
+      aria-labelledby="availability-month"
+    ></div>
+  </div>
+
+  <div class="mt-5">
+    <p class="text-sm font-semibold text-forest">{copy.legend}</p>
+    <ul class="mt-2 flex flex-wrap gap-3 text-sm">
+      <li class="flex items-center gap-2"><span class="legend-swatch bg-available"></span>{copy.available}</li>
+      <li class="flex items-center gap-2"><span class="legend-swatch bg-occupied line-through">12</span>{copy.occupied}</li>
+      <li class="flex items-center gap-2"><span class="legend-swatch bg-forest text-cream">12</span>{copy.selected}</li>
+      <li class="flex items-center gap-2"><span class="legend-swatch bg-offseason text-muted">12</span>{copy.offSeason}</li>
+      <li class="flex items-center gap-2"><span class="legend-swatch bg-unknown">?</span>{copy.unknown}</li>
+    </ul>
+  </div>
+
+  <p id="availability-status" class="mt-4 text-sm font-semibold text-forest" aria-live="polite">{copy.chooseArrival}</p>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button
+      type="button"
+      id="availability-enquire"
+      class="hidden rounded-full bg-forest px-5 py-3 font-semibold text-cream hover:bg-forest-dark"
+    >
+      {copy.enquire}
+    </button>
+    <a href="#ajanlat" id="availability-manual" class="rounded-full border border-forest/20 px-5 py-3 font-semibold text-forest">
+      {copy.manualConfirm}
+    </a>
+  </div>
+</div>
+
+<style>
+  .legend-swatch {
+    display: inline-flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--color-forest) 16%, transparent);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .availability-calendar :global(.day-cell) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent);
+    background: var(--color-unknown);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .availability-calendar :global(.day-cell[data-status="available"]) {
+    background: var(--color-available);
+  }
+
+  .availability-calendar :global(.day-cell[data-status="occupied"]) {
+    background: var(--color-occupied);
+    text-decoration: line-through;
+  }
+
+  .availability-calendar :global(.day-cell[data-status="off-season"]),
+  .availability-calendar :global(.day-cell[data-status="past"]) {
+    background: var(--color-offseason);
+    color: var(--color-muted);
+  }
+
+  .availability-calendar :global(.day-cell[data-status="unknown"]) {
+    background: var(--color-unknown);
+  }
+
+  .availability-calendar :global(.day-cell[data-selected="true"]) {
+    background: var(--color-forest);
+    color: var(--color-cream);
+    text-decoration: none;
+  }
+
+  .availability-calendar :global(.day-cell:disabled) {
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 768px) {
+    .availability-calendar :global(.day-cell) {
+      min-height: 3.4rem;
+    }
+  }
+</style>
+
+<script>
+  import {
+    ROOM_CAPACITIES,
+    canSelectArrival,
+    canSelectDeparture,
+    initialVisibleMonth,
+    isAvailabilityFresh,
+    monthMatrix,
+    nightStatus,
+    nightsBetween,
+    parseAvailabilityFile,
+    todayInBucharest,
+    validateRange,
+    type AvailabilityFile,
+    type DayStatus,
+    type StayId,
+  } from "../lib/availability";
+
+  type CalendarCopy = {
+    months: string[];
+    weekdays: string[];
+    capacity: string;
+    available: string;
+    occupied: string;
+    selected: string;
+    offSeason: string;
+    unknown: string;
+    arrival: string;
+    departure: string;
+    chooseArrival: string;
+    chooseDeparture: string;
+    selectedRange: string;
+    minStay: string;
+    occupiedRange: string;
+    offSeasonRange: string;
+    unknownRange: string;
+    invalidRange: string;
+    unverified: string;
+    stale: string;
+    nightCount: string;
+  };
+
+  type StayOption = {
+    id: StayId;
+    label: string;
+    formValue: string;
+    capacity: number;
+  };
+
+  const root = document.querySelector<HTMLElement>(".availability-calendar");
+  if (root) {
+    const copy = JSON.parse(root.dataset.copy || "{}") as CalendarCopy;
+    const stays = JSON.parse(root.dataset.stays || "[]") as StayOption[];
+    const locale = root.dataset.locale === "ro" ? "ro-RO" : "hu-HU";
+    const grid = root.querySelector<HTMLElement>("#availability-grid");
+    const monthLabel = root.querySelector<HTMLElement>("#availability-month");
+    const statusEl = root.querySelector<HTMLElement>("#availability-status");
+    const banner = root.querySelector<HTMLElement>("#availability-banner");
+    const enquireBtn = root.querySelector<HTMLButtonElement>("#availability-enquire");
+    const capacityEl = root.querySelector<HTMLElement>("#availability-capacity");
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role='tab']")];
+
+    const today = todayInBucharest();
+    let visible = initialVisibleMonth(today);
+    let stay: StayId = "whole-house";
+    let arrival: string | null = null;
+    let departure: string | null = null;
+    let availability: AvailabilityFile | null = null;
+    let fresh = false;
+    let loadError = false;
+    let loaded = false;
+
+    const formatDay = (iso: string) =>
+      new Intl.DateTimeFormat(locale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${iso}T00:00:00Z`));
+
+    const statusLabel = (status: DayStatus) => {
+      if (status === "available") return copy.available;
+      if (status === "occupied") return copy.occupied;
+      if (status === "off-season" || status === "past") return copy.offSeason;
+      return copy.unknown;
+    };
+
+    const currentStay = () => stays.find((item) => item.id === stay) || stays[0];
+
+    const setBanner = () => {
+      if (!banner) return;
+      if (!loaded) {
+        banner.classList.add("hidden");
+        return;
+      }
+      if (loadError || !availability || availability.status !== "ok") {
+        banner.textContent = copy.unverified;
+        banner.classList.remove("hidden");
+        return;
+      }
+      if (!fresh) {
+        banner.textContent = copy.stale;
+        banner.classList.remove("hidden");
+        return;
+      }
+      banner.classList.add("hidden");
+    };
+
+    const rangeMessage = () => {
+      if (!arrival) return copy.chooseArrival;
+      if (!departure) return copy.chooseDeparture;
+      const issue = validateRange({
+        arrival,
+        departure,
+        today,
+        stay,
+        availability,
+        fresh,
+      });
+      if (issue === "min-stay") return copy.minStay;
+      if (issue === "occupied") return copy.occupiedRange;
+      if (issue === "off-season") return copy.offSeasonRange;
+      if (issue === "unknown") return copy.unknownRange;
+      if (issue) return copy.invalidRange;
+      return copy.selectedRange
+        .replace("{arrival}", formatDay(arrival))
+        .replace("{departure}", formatDay(departure))
+        .replace("{nights}", String(nightsBetween(arrival, departure)));
+    };
+
+    const isSelected = (iso: string) => {
+      if (!arrival) return false;
+      if (!departure) return iso === arrival;
+      return iso >= arrival && iso <= departure;
+    };
+
+    const render = () => {
+      if (!grid || !monthLabel || !statusEl || !enquireBtn || !capacityEl) return;
+      monthLabel.textContent = `${copy.months[visible.month - 1]} ${visible.year}`;
+      capacityEl.textContent = copy.capacity.replace("{count}", String(currentStay().capacity));
+      grid.innerHTML = "";
+
+      for (const iso of monthMatrix(visible.year, visible.month)) {
+        if (!iso) {
+          const empty = document.createElement("div");
+          empty.setAttribute("aria-hidden", "true");
+          grid.append(empty);
+          continue;
+        }
+
+        const status = nightStatus({ iso, today, stay, availability, fresh });
+        const selected = isSelected(iso);
+        const arrivalAllowed = canSelectArrival(status);
+        const departureAllowed = arrival
+          ? canSelectDeparture({ iso, arrival, today, stay, availability, fresh })
+          : false;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "day-cell";
+        button.dataset.date = iso;
+        button.dataset.status = status;
+        button.dataset.selected = selected ? "true" : "false";
+        button.textContent = String(Number(iso.slice(-2)));
+        button.disabled = !(arrivalAllowed || departureAllowed || selected);
+        const labels = [
+          formatDay(iso),
+          selected ? copy.selected : statusLabel(status),
+          iso === arrival ? copy.arrival : "",
+          iso === departure ? copy.departure : "",
+        ].filter(Boolean);
+        button.setAttribute("aria-label", labels.join(", "));
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+        grid.append(button);
+      }
+
+      statusEl.textContent = rangeMessage();
+      const valid =
+        Boolean(arrival && departure) &&
+        validateRange({
+          arrival: arrival || "",
+          departure: departure || "",
+          today,
+          stay,
+          availability,
+          fresh,
+        }) === null;
+      enquireBtn.classList.toggle("hidden", !valid);
+      setBanner();
+    };
+
+    const selectDate = (iso: string) => {
+      const status = nightStatus({ iso, today, stay, availability, fresh });
+      if (!arrival || departure) {
+        if (!canSelectArrival(status)) return;
+        arrival = iso;
+        departure = null;
+        render();
+        return;
+      }
+      if (iso === arrival) {
+        arrival = null;
+        render();
+        return;
+      }
+      if (iso < arrival) {
+        if (!canSelectArrival(status)) return;
+        arrival = iso;
+        departure = null;
+        render();
+        return;
+      }
+      departure = iso;
+      render();
+    };
+
+    const moveFocus = (current: HTMLButtonElement, key: string) => {
+      const buttons = [...(grid?.querySelectorAll<HTMLButtonElement>(".day-cell") || [])];
+      const index = buttons.indexOf(current);
+      if (index < 0) return;
+      const delta = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : key === "ArrowDown" ? 7 : key === "ArrowUp" ? -7 : 0;
+      const next = buttons[index + delta];
+      next?.focus();
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        stay = (tab.dataset.stay as StayId) || "whole-house";
+        arrival = null;
+        departure = null;
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", selected ? "true" : "false");
+          item.tabIndex = selected ? 0 : -1;
+        });
+        document.getElementById("availability-panel")?.setAttribute("aria-labelledby", tab.id);
+        render();
+      });
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const index = tabs.indexOf(tab);
+        const next = tabs[(index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        next?.focus();
+        next?.click();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-nav]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const delta = Number(button.dataset.nav || "0");
+        const date = new Date(Date.UTC(visible.year, visible.month - 1 + delta, 1));
+        visible = { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 };
+        render();
+      });
+    });
+
+    grid?.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".day-cell");
+      if (!button?.dataset.date || button.disabled) return;
+      selectDate(button.dataset.date);
+    });
+
+    grid?.addEventListener("keydown", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".day-cell");
+      if (!button) return;
+      if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        moveFocus(button, event.key);
+      }
+    });
+
+    enquireBtn?.addEventListener("click", () => {
+      if (!arrival || !departure) return;
+      const form = document.getElementById("enquiry-form");
+      if (!(form instanceof HTMLFormElement)) return;
+      const arrivalInput = form.querySelector<HTMLInputElement>('input[name="arrival"]');
+      const departureInput = form.querySelector<HTMLInputElement>('input[name="departure"]');
+      const staySelect = form.querySelector<HTMLSelectElement>('select[name="stayType"]');
+      const guestsInput = form.querySelector<HTMLInputElement>('input[name="guests"]');
+      if (arrivalInput) arrivalInput.value = arrival;
+      if (departureInput) departureInput.value = departure;
+      if (staySelect) staySelect.value = currentStay().formValue;
+      if (guestsInput) {
+        guestsInput.max = String(ROOM_CAPACITIES[stay]);
+        if (Number(guestsInput.value) > ROOM_CAPACITIES[stay]) {
+          guestsInput.value = String(ROOM_CAPACITIES[stay]);
+        }
+      }
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+      arrivalInput?.focus();
+    });
+
+    fetch(root.dataset.availabilityUrl || "/availability.json", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("missing");
+        return parseAvailabilityFile(await response.json());
+      })
+      .then((parsed) => {
+        availability = parsed;
+        fresh = isAvailabilityFresh(parsed);
+        loadError = !parsed;
+        loaded = true;
+        render();
+      })
+      .catch(() => {
+        availability = null;
+        fresh = false;
+        loadError = true;
+        loaded = true;
+        render();
+      });
+
+    render();
+  }
+</script>

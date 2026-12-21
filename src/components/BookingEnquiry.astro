@@ -35,6 +35,15 @@ const { t } = Astro.props;
       data-min-nights={property.minNights}
       data-min-error={t.enquiry.minNightsError}
       data-required-error={t.enquiry.requiredError}
+      data-capacity-error={t.enquiry.capacityError}
+      data-capacity-whole={property.maxGuests}
+      data-capacity-room-1="3"
+      data-capacity-room-2="4"
+      data-capacity-room-3="2"
+      data-stay-whole={t.enquiry.wholeHouse}
+      data-stay-room-1={t.enquiry.room1}
+      data-stay-room-2={t.enquiry.room2}
+      data-stay-room-3={t.enquiry.room3}
     >
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block text-sm font-semibold">
@@ -110,6 +119,21 @@ const { t } = Astro.props;
       return;
     }
 
+    const stayTypeValue = stayType;
+    const capacity =
+      stayTypeValue === form.dataset.stayRoom1
+        ? Number(form.dataset.capacityRoom1 || "3")
+        : stayTypeValue === form.dataset.stayRoom2
+          ? Number(form.dataset.capacityRoom2 || "4")
+          : stayTypeValue === form.dataset.stayRoom3
+            ? Number(form.dataset.capacityRoom3 || "2")
+            : Number(form.dataset.capacityWhole || "9");
+    if (Number(guests) > capacity) {
+      errorEl.textContent = form.dataset.capacityError || "";
+      errorEl.classList.remove("hidden");
+      return;
+    }
+
     errorEl.classList.add("hidden");
     const body = [
       `${name}`,
@@ -132,7 +156,28 @@ const { t } = Astro.props;
       const value = button.getAttribute("data-stay-type");
       if (select instanceof HTMLSelectElement && value) {
         select.value = value;
+        select.dispatchEvent(new Event("change"));
       }
     });
   });
+
+  const staySelect = form?.querySelector('select[name="stayType"]');
+  const guestsInput = form?.querySelector('input[name="guests"]');
+  const applyCapacity = () => {
+    if (!(form instanceof HTMLFormElement) || !(staySelect instanceof HTMLSelectElement) || !(guestsInput instanceof HTMLInputElement)) {
+      return;
+    }
+    const capacity =
+      staySelect.value === form.dataset.stayRoom1
+        ? Number(form.dataset.capacityRoom1 || "3")
+        : staySelect.value === form.dataset.stayRoom2
+          ? Number(form.dataset.capacityRoom2 || "4")
+          : staySelect.value === form.dataset.stayRoom3
+            ? Number(form.dataset.capacityRoom3 || "2")
+            : Number(form.dataset.capacityWhole || "9");
+    guestsInput.max = String(capacity);
+    if (Number(guestsInput.value) > capacity) guestsInput.value = String(capacity);
+  };
+  staySelect?.addEventListener("change", applyCapacity);
+  applyCapacity();
 </script>

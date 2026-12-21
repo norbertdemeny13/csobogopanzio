@@ -16,18 +16,22 @@ export const property = {
   checkOut: "10:00",
   quietHoursStart: "22:00",
   quietHoursEnd: "08:00",
+  timezone: "Europe/Bucharest",
   calendars: [
     {
       id: "room-1",
-      src: "https://calendar.google.com/calendar/embed?color=%23f691b2&mode=month&showCalendars=0&showPrint=0&showTz=0&src=8cba78375a194dddb59d822188b516cfc88550d4c0c03f110efd45fa266c914c@group.calendar.google.com&ctz=Europe/Bucharest",
+      calendarId:
+        "8cba78375a194dddb59d822188b516cfc88550d4c0c03f110efd45fa266c914c@group.calendar.google.com",
     },
     {
       id: "room-2",
-      src: "https://calendar.google.com/calendar/embed?color=%23f691b2&mode=month&showCalendars=0&showPrint=0&showTz=0&src=d20026cbef97fda2428d0d4d11f1c7df1c848761ad247047b0a381df7215a582@group.calendar.google.com&ctz=Europe/Bucharest",
+      calendarId:
+        "d20026cbef97fda2428d0d4d11f1c7df1c848761ad247047b0a381df7215a582@group.calendar.google.com",
     },
     {
       id: "room-3",
-      src: "https://calendar.google.com/calendar/embed?color=%23f691b2&mode=month&showCalendars=0&showPrint=0&showTz=0&src=9589423dcac386aec5fab1ea3f0155efa28c524f9280e04069c631d42e4be90f@group.calendar.google.com&ctz=Europe/Bucharest",
+      calendarId:
+        "9589423dcac386aec5fab1ea3f0155efa28c524f9280e04069c631d42e4be90f@group.calendar.google.com",
     },
   ],
 } as const;
