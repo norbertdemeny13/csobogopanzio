@@ -1,0 +1,138 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { property } from "../data/property";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="ajanlat" class="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-6 md:py-20">
+  <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+    <div>
+      <h2 class="font-display text-4xl text-forest md:text-5xl">{t.enquiry.title}</h2>
+      <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">{t.enquiry.intro}</p>
+      <p class="mt-3 text-sm text-muted">{t.enquiry.seasonNote}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={`tel:${property.phoneTel}`} class="rounded-full border border-forest/20 px-4 py-2 font-semibold text-forest">
+          {t.enquiry.call}: {property.phoneDisplay}
+        </a>
+        <a href={property.whatsapp} class="rounded-full border border-forest/20 px-4 py-2 font-semibold text-forest" target="_blank" rel="noopener">
+          {t.enquiry.whatsapp}
+        </a>
+        <a href={property.bookingForm} class="rounded-full border border-forest/20 px-4 py-2 font-semibold text-forest" target="_blank" rel="noopener">
+          {t.enquiry.formFallback}
+        </a>
+      </div>
+    </div>
+    <form
+      id="enquiry-form"
+      class="rounded-3xl bg-card p-5 shadow-sm ring-1 ring-cream-dark md:p-7"
+      data-email={property.email}
+      data-subject={t.enquiry.mailSubject}
+      data-min-nights={property.minNights}
+      data-min-error={t.enquiry.minNightsError}
+      data-required-error={t.enquiry.requiredError}
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm font-semibold">
+          {t.enquiry.name}
+          <input required name="name" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal" />
+        </label>
+        <label class="block text-sm font-semibold">
+          {t.enquiry.contact}
+          <input required name="contact" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal" />
+        </label>
+        <label class="block text-sm font-semibold">
+          {t.enquiry.arrival}
+          <input required type="date" name="arrival" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal" />
+        </label>
+        <label class="block text-sm font-semibold">
+          {t.enquiry.departure}
+          <input required type="date" name="departure" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal" />
+        </label>
+        <label class="block text-sm font-semibold">
+          {t.enquiry.guests}
+          <input required type="number" min="1" max={property.maxGuests} name="guests" value="2" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal" />
+        </label>
+        <label class="block text-sm font-semibold">
+          {t.enquiry.stayType}
+          <select name="stayType" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal">
+            <option value={t.enquiry.wholeHouse}>{t.enquiry.wholeHouse}</option>
+            <option value={t.enquiry.room1}>{t.enquiry.room1}</option>
+            <option value={t.enquiry.room2}>{t.enquiry.room2}</option>
+            <option value={t.enquiry.room3}>{t.enquiry.room3}</option>
+          </select>
+        </label>
+      </div>
+      <label class="mt-4 block text-sm font-semibold">
+        {t.enquiry.message}
+        <textarea name="message" rows="3" class="mt-1 w-full rounded-xl border border-cream-dark bg-cream px-3 py-2.5 font-normal"></textarea>
+      </label>
+      <p id="enquiry-error" class="mt-3 hidden text-sm font-semibold text-wood" role="alert"></p>
+      <button type="submit" class="mt-5 w-full rounded-full bg-forest px-5 py-3 font-semibold text-cream hover:bg-forest-dark">
+        {t.enquiry.submit}
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById("enquiry-form");
+  const errorEl = document.getElementById("enquiry-error");
+
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!(form instanceof HTMLFormElement) || !errorEl) return;
+
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const contact = String(data.get("contact") || "").trim();
+    const arrival = String(data.get("arrival") || "");
+    const departure = String(data.get("departure") || "");
+    const guests = String(data.get("guests") || "");
+    const stayType = String(data.get("stayType") || "");
+    const message = String(data.get("message") || "").trim();
+
+    if (!name || !contact || !arrival || !departure || !guests) {
+      errorEl.textContent = form.dataset.requiredError || "";
+      errorEl.classList.remove("hidden");
+      return;
+    }
+
+    const nights = (new Date(departure).getTime() - new Date(arrival).getTime()) / 86400000;
+    const minNights = Number(form.dataset.minNights || "2");
+    if (!(nights >= minNights)) {
+      errorEl.textContent = form.dataset.minError || "";
+      errorEl.classList.remove("hidden");
+      return;
+    }
+
+    errorEl.classList.add("hidden");
+    const body = [
+      `${name}`,
+      `${contact}`,
+      `${arrival} → ${departure}`,
+      `${guests}`,
+      `${stayType}`,
+      message,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject || "")}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  });
+
+  document.querySelectorAll("[data-stay-type]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const select = form?.querySelector('select[name="stayType"]');
+      const value = button.getAttribute("data-stay-type");
+      if (select instanceof HTMLSelectElement && value) {
+        select.value = value;
+      }
+    });
+  });
+</script>

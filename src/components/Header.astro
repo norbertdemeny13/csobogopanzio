@@ -1,0 +1,45 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  t: Dictionary;
+  alternateHref: string;
+}
+
+const { t, alternateHref } = Astro.props;
+const home = withBase(`/${t.locale}`);
+---
+
+<header class="sticky top-0 z-40 border-b border-cream-dark/80 bg-cream/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
+    <a href={home} class="flex items-center gap-3 text-ink no-underline">
+      <img src={withBase("/images/logo.png")} alt="" width="44" height="44" class="h-11 w-11 rounded-sm object-cover" />
+      <span class="font-display text-lg leading-tight md:text-xl">
+        {t.locale === "hu" ? "Csobogó Panzió" : "Pensiunea Csobogó"}
+      </span>
+    </a>
+    <nav class="hidden items-center gap-6 text-sm font-semibold text-forest md:flex" aria-label={t.nav.enquire}>
+      <a href="#szobak" class="hover:text-wood">{t.nav.rooms}</a>
+      <a href="#arak" class="hover:text-wood">{t.nav.prices}</a>
+      <a href="#galeria" class="hover:text-wood">{t.nav.gallery}</a>
+      <a href="#kapcsolat" class="hover:text-wood">{t.nav.contact}</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a
+        href={alternateHref}
+        class="rounded-full border border-forest/20 px-3 py-1.5 text-sm font-semibold text-forest"
+        hreflang={t.alternateLocale}
+        lang={t.alternateLocale}
+      >
+        {t.alternateLabel}
+      </a>
+      <a
+        href="#ajanlat"
+        class="hidden rounded-full bg-forest px-4 py-2 text-sm font-semibold text-cream hover:bg-forest-dark md:inline-flex"
+      >
+        {t.nav.enquire}
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,51 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { property } from "../data/property";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="arak" class="scroll-mt-24 bg-cream-dark/40 py-16 md:py-20">
+  <div class="mx-auto max-w-6xl px-4 md:px-6">
+    <h2 class="font-display text-4xl text-forest md:text-5xl">{t.pricing.title}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-muted">{t.pricing.season}</p>
+    <div class="mt-8 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+      <div class="rounded-3xl bg-forest p-6 text-cream md:p-8">
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-cream/80">{t.pricing.rateLabel}</p>
+        <p class="mt-3 font-display text-4xl md:text-5xl">{t.pricing.rate}</p>
+        <p class="mt-4 text-cream/90">{t.pricing.minStay}</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="rounded-3xl bg-card p-6 ring-1 ring-cream-dark">
+          <h3 class="font-display text-2xl text-forest">{t.pricing.discountsTitle}</h3>
+          <ul class="mt-4 list-disc space-y-2 pl-5">
+            {t.pricing.discounts.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div class="rounded-3xl bg-card p-6 ring-1 ring-cream-dark">
+          <h3 class="font-display text-2xl text-forest">{t.pricing.timesTitle}</h3>
+          <ul class="mt-4 space-y-2">
+            {t.pricing.times.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <h3 class="mt-12 font-display text-3xl text-forest">{t.pricing.availability}</h3>
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      {
+        property.calendars.map((calendar, index) => (
+          <iframe
+            title={t.pricing.calendarTitles[index]}
+            src={calendar.src}
+            class="h-80 w-full rounded-2xl bg-card"
+            loading="lazy"
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { property } from "../data/property";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="kapcsolat" class="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-6">
+  <div class="rounded-[2rem] bg-forest px-6 py-10 text-cream md:px-10">
+    <h2 class="font-display text-4xl md:text-5xl">{t.contact.title}</h2>
+    <address class="mt-6 not-italic text-lg leading-relaxed">
+      {t.contact.addressLines.map((line) => <p>{line}</p>)}
+    </address>
+    <p class="mt-4">
+      <span class="font-semibold">{t.contact.phoneLabel}:</span>
+      <a href={`tel:${property.phoneTel}`} class="ml-2 underline decoration-cream/40 underline-offset-4">
+        {property.phoneDisplay}
+      </a>
+    </p>
+    <p class="mt-2">
+      <span class="font-semibold">{t.contact.emailLabel}:</span>
+      <a href={`mailto:${property.email}`} class="ml-2 underline decoration-cream/40 underline-offset-4">
+        {property.email}
+      </a>
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={`tel:${property.phoneTel}`} class="rounded-full bg-cream px-5 py-3 font-semibold text-forest">
+        {t.contact.call}
+      </a>
+      <a
+        href={property.maps}
+        class="rounded-full border border-cream/50 px-5 py-3 font-semibold text-cream"
+        target="_blank"
+        rel="noopener"
+      >
+        {t.contact.maps}
+      </a>
+    </div>
+  </div>
+</section>

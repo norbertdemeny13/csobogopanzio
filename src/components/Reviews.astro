@@ -1,0 +1,35 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { reviewSource, reviews } from "../data/reviews";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-20">
+  <h2 class="font-display text-4xl text-forest md:text-5xl">{t.reviews.title}</h2>
+  <p class="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{t.reviews.intro}</p>
+  <div class="mt-8 grid gap-5 md:grid-cols-2">
+    {
+      reviews.map((review) => (
+        <blockquote class="rounded-3xl bg-card p-6 ring-1 ring-cream-dark">
+          <p class="text-lg leading-relaxed">“{review.quote}”</p>
+          <footer class="mt-4 text-sm font-semibold text-muted">
+            {review.author} · {review.date} · {reviewSource.name}
+          </footer>
+        </blockquote>
+      ))
+    }
+  </div>
+  <a
+    href={reviewSource.url}
+    class="mt-6 inline-flex font-semibold text-forest underline decoration-wood/50 underline-offset-4"
+    target="_blank"
+    rel="noopener"
+  >
+    {t.reviews.sourceLabel}
+  </a>
+</section>

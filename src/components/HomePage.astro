@@ -1,0 +1,32 @@
+---
+import type { Dictionary } from "../i18n/types";
+import Hero from "./Hero.astro";
+import BookingEnquiry from "./BookingEnquiry.astro";
+import RoomGrid from "./RoomGrid.astro";
+import WholeHouse from "./WholeHouse.astro";
+import Amenities from "./Amenities.astro";
+import Pricing from "./Pricing.astro";
+import Reviews from "./Reviews.astro";
+import Gallery from "./Gallery.astro";
+import Attractions from "./Attractions.astro";
+import FAQ from "./FAQ.astro";
+import Contact from "./Contact.astro";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<Hero t={t} />
+<BookingEnquiry t={t} />
+<RoomGrid t={t} />
+<WholeHouse t={t} />
+<Amenities t={t} />
+<Pricing t={t} />
+<Reviews t={t} />
+<Gallery t={t} />
+<Attractions t={t} />
+<FAQ t={t} />
+<Contact t={t} />

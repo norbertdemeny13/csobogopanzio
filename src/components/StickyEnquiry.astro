@@ -1,0 +1,18 @@
+---
+import type { Dictionary } from "../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<div class="fixed inset-x-0 bottom-0 z-50 border-t border-cream-dark bg-cream/95 p-3 backdrop-blur md:hidden">
+  <a
+    href="#ajanlat"
+    class="flex w-full items-center justify-center rounded-full bg-forest px-5 py-3 font-semibold text-cream"
+  >
+    {t.sticky.label}
+  </a>
+</div>

@@ -1,0 +1,32 @@
+---
+import type { Dictionary, RoomCopy } from "../i18n/types";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  t: Dictionary;
+  room: RoomCopy;
+  image: string;
+  imageAlt: string;
+}
+
+const { t, room, image, imageAlt } = Astro.props;
+const stayValue =
+  room.id === "room-1" ? t.enquiry.room1 : room.id === "room-2" ? t.enquiry.room2 : t.enquiry.room3;
+---
+
+<article class="overflow-hidden rounded-3xl bg-card ring-1 ring-cream-dark">
+  <img src={withBase(image)} alt={imageAlt} width="1086" height="940" class="h-56 w-full object-cover md:h-64" loading="lazy" />
+  <div class="p-5 md:p-6">
+    <p class="text-sm font-semibold uppercase tracking-[0.16em] text-wood">{room.capacity}</p>
+    <h3 class="mt-1 font-display text-3xl text-forest">{room.name}</h3>
+    <p class="mt-3 text-base leading-relaxed">{room.beds}</p>
+    <p class="mt-2 text-sm text-muted">{t.rooms.bathroom}</p>
+    <a
+      href="#ajanlat"
+      data-stay-type={stayValue}
+      class="mt-5 inline-flex rounded-full bg-forest px-4 py-2 text-sm font-semibold text-cream"
+    >
+      {t.rooms.enquire}
+    </a>
+  </div>
+</article>

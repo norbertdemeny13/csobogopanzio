@@ -1,0 +1,7 @@
+.astro/
+.env
+.env.*
+dist/
+node_modules/
+.DS_Store
+legacy-static/

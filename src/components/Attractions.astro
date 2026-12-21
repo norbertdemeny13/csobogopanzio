@@ -1,0 +1,37 @@
+---
+import type { Dictionary } from "../i18n/types";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="mx-auto max-w-6xl px-4 py-16 md:px-6">
+  <h2 class="font-display text-4xl text-forest md:text-5xl">{t.attractions.localTitle}</h2>
+  <p class="mt-4 max-w-3xl text-lg text-muted">{t.attractions.localIntro}</p>
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    {
+      t.attractions.local.map((item) => (
+        <article class="rounded-3xl bg-card p-5 ring-1 ring-cream-dark">
+          <h3 class="font-display text-2xl text-forest">{item.name}</h3>
+          <p class="mt-2 leading-relaxed text-muted">{item.text}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <h2 class="mt-16 font-display text-4xl text-forest md:text-5xl">{t.attractions.nearbyTitle}</h2>
+  <p class="mt-4 max-w-3xl text-lg text-muted">{t.attractions.nearbyIntro}</p>
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    {
+      t.attractions.nearby.map((item) => (
+        <article class="rounded-3xl bg-card p-5 ring-1 ring-cream-dark">
+          <h3 class="font-display text-2xl text-forest">{item.name}</h3>
+          <p class="mt-2 leading-relaxed text-muted">{item.text}</p>
+        </article>
+      ))
+    }
+  </div>
+</section>

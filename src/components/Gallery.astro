@@ -1,0 +1,32 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { gallery } from "../data/gallery";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="galeria" class="mx-auto max-w-6xl scroll-mt-24 px-4 py-8 md:px-6 md:py-12">
+  <h2 class="font-display text-4xl text-forest md:text-5xl">{t.gallery.title}</h2>
+  <p class="mt-4 max-w-3xl text-lg text-muted">{t.gallery.intro}</p>
+  <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+    {
+      gallery.map((item) => (
+        <figure class="overflow-hidden rounded-2xl bg-cream-dark">
+          <img
+            src={withBase(item.src)}
+            alt={t.locale === "hu" ? item.hu : item.ro}
+            width="1086"
+            height="940"
+            class="h-36 w-full object-cover sm:h-48 md:h-56"
+            loading="lazy"
+          />
+        </figure>
+      ))
+    }
+  </div>
+</section>

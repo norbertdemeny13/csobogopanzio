@@ -1,0 +1,36 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="mx-auto max-w-6xl px-4 py-8 md:px-6">
+  <div class="grid overflow-hidden rounded-[2rem] bg-forest text-cream lg:grid-cols-2">
+    <img
+      src={withBase("/images/gallery-03-terrace.jpg")}
+      alt={t.locale === "hu"
+        ? "Fedett fa terasz asztalokkal és narancsszínű székpárnákkal"
+        : "Terasă acoperită din lemn, cu mese și scaune cu perne portocalii"}
+      width="1085"
+      height="963"
+      class="h-64 w-full object-cover lg:h-full"
+      loading="lazy"
+    />
+    <div class="flex flex-col justify-center p-6 md:p-10">
+      <h2 class="font-display text-4xl md:text-5xl">{t.wholeHouse.title}</h2>
+      <p class="mt-4 text-lg leading-relaxed text-cream/90">{t.wholeHouse.text}</p>
+      <a
+        href="#ajanlat"
+        data-stay-type={t.enquiry.wholeHouse}
+        class="mt-6 inline-flex w-fit rounded-full bg-cream px-5 py-3 font-semibold text-forest"
+      >
+        {t.wholeHouse.cta}
+      </a>
+    </div>
+  </div>
+</section>

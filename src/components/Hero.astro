@@ -1,0 +1,36 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="relative isolate min-h-[78vh] overflow-hidden">
+  <img
+    src={withBase("/images/gallery-01-szekelyko.jpg")}
+    alt={t.hero.imageAlt}
+    width="1086"
+    height="964"
+    class="absolute inset-0 h-full w-full object-cover"
+    fetchpriority="high"
+  />
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/35 to-ink/10"></div>
+  <div class="relative mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-end px-4 pb-16 pt-28 md:px-6 md:pb-20">
+    <p class="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-cream/90 sm:tracking-[0.22em]">{t.hero.eyebrow}</p>
+    <h1 class="max-w-3xl font-display text-[2.6rem] leading-[0.95] text-cream sm:text-5xl md:text-7xl">{t.hero.title}</h1>
+    <p class="mt-3 font-display text-2xl text-cream/90 md:text-3xl">{t.hero.subtitle}</p>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-cream/90">{t.hero.lead}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="#ajanlat" class="inline-flex items-center justify-center rounded-full bg-cream px-6 py-3 font-semibold text-forest">
+        {t.hero.primaryCta}
+      </a>
+      <a href="#szobak" class="inline-flex items-center justify-center rounded-full border border-cream/70 px-6 py-3 font-semibold text-cream">
+        {t.hero.secondaryCta}
+      </a>
+    </div>
+  </div>
+</section>

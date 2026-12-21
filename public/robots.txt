@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.csobogopanzio.ro/sitemap-index.xml

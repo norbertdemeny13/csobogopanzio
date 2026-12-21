@@ -1,0 +1,33 @@
+---
+import type { Dictionary } from "../i18n/types";
+import { gallery } from "../data/gallery";
+import { rooms } from "../data/property";
+import RoomCard from "./RoomCard.astro";
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const imageAlts = {
+  "/images/gallery-08-beds.jpg": gallery.find((item) => item.src.endsWith("gallery-08-beds.jpg")),
+  "/images/gallery-06-room.jpg": gallery.find((item) => item.src.endsWith("gallery-06-room.jpg")),
+  "/images/gallery-09-twin.jpg": gallery.find((item) => item.src.endsWith("gallery-09-twin.jpg")),
+};
+---
+
+<section id="szobak" class="mx-auto max-w-6xl scroll-mt-24 px-4 py-8 md:px-6 md:py-12">
+  <h2 class="font-display text-4xl text-forest md:text-5xl">{t.rooms.title}</h2>
+  <p class="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{t.rooms.intro}</p>
+  <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {
+      t.rooms.items.map((room) => {
+        const meta = rooms.find((item) => item.id === room.id);
+        const image = meta?.image ?? "/images/gallery-06-room.jpg";
+        const altSource = imageAlts[image as keyof typeof imageAlts];
+        const imageAlt = t.locale === "hu" ? altSource?.hu ?? room.name : altSource?.ro ?? room.name;
+        return <RoomCard t={t} room={room} image={image} imageAlt={imageAlt} />;
+      })
+    }
+  </div>
+</section>
