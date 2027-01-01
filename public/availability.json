@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T20:33:30.952Z",
+  "generatedAt": "2027-01-01T11:08:13.231Z",
   "timezone": "Europe/Bucharest",
   "source": "google-calendar-public-ics",
   "coverage": {
-    "start": "2026-12-31",
-    "end": "2027-10-01"
+    "start": "2027-01-01",
+    "end": "2028-10-01"
   },
   "status": "ok",
   "staleAfterHours": 36,
