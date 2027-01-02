@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T20:53:20.520Z",
+  "generatedAt": "2027-01-02T10:26:13.215Z",
   "timezone": "Europe/Bucharest",
   "source": "google-calendar-public-ics",
   "coverage": {
-    "start": "2027-01-01",
+    "start": "2027-01-02",
     "end": "2028-10-01"
   },
   "status": "ok",
